@@ -1,16 +1,18 @@
 ---
-// Every project: the selection table, then one entry per project, in `order`.
+// Every project: 1 the selection table, then one numbered section per project group with its entries.
 import Base from "../../layouts/Base.astro";
 import TitleBlock from "../../components/TitleBlock.astro";
 import Section from "../../components/Section.astro";
 import SelectionTable from "../../components/SelectionTable.astro";
 import ProjectEntry from "../../components/ProjectEntry.astro";
 import { getEntry } from "astro:content";
-import { listProjects, projectUrl } from "../../lib/projects";
+import { listGroups, projectUrl } from "../../lib/projects";
+import { fillTotals } from "../../lib/github";
 import { revision } from "../../lib/site";
 import { breadcrumbNode, graph, personId } from "../../lib/schema";
 
-const projects = await listProjects();
+const groups = await listGroups();
+const projects = groups.flatMap((g) => g.projects);
 const site = (await getEntry("site", "site"))!.data;
 
 // Structured data: a list of the projects.
@@ -19,7 +21,7 @@ const jsonLd = graph(
     "@type": "CollectionPage",
     url: new URL("/projects/", Astro.site).href,
     name: site.seo.projectsTitle,
-    description: site.seo.projectsDescription,
+    description: fillTotals(site.seo.projectsDescription),
     author: { "@id": personId(Astro.site!) },
     mainEntity: {
       "@type": "ItemList",
@@ -35,7 +37,7 @@ const jsonLd = graph(
 );
 ---
 
-<Base title={site.seo.projectsTitle} description={site.seo.projectsDescription}>
+<Base title={site.seo.projectsTitle} description={fillTotals(site.seo.projectsDescription)}>
   <Fragment slot="head">
     <script type="application/ld+json" is:inline set:html={jsonLd} />
   </Fragment>
@@ -52,14 +54,32 @@ const jsonLd = graph(
     </Fragment>
   </TitleBlock>
 
-  <Section title="Projects" id="projects">
-    <SelectionTable projects={projects} caption="Project selection guide" />
-    <div class="entries">{projects.map((p, i) => <ProjectEntry project={p} eager={i === 0} />)}</div>
+  <Section title="Selection guide" id="projects">
+    <SelectionTable groups={groups} first={2} caption="Project selection guide" />
   </Section>
+
+  {
+    groups.map((g, gi) => (
+      <Section title={g.title} id={g.id}>
+        {g.intro && <p class="intro">{fillTotals(g.intro)}</p>}
+        <div class="entries">
+          {g.projects.map((p, i) => (
+            <ProjectEntry project={p} compact={p.data.card === "small"} eager={gi === 0 && i === 0} />
+          ))}
+        </div>
+      </Section>
+    ))
+  }
 </Base>
 
 <style>
+  .intro {
+    max-width: 40em;
+    color: var(--ink-2);
+    text-wrap: pretty;
+  }
+
   .entries {
-    margin-top: 2.5rem;
+    margin-top: 1.5rem;
   }
 </style>

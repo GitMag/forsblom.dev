@@ -1,8 +1,8 @@
 # The About / CV page, and the CV PDF made from it. Newest first in every list.
 intro: >-
   I'm a software developer and a master's student in Information Technology at Tampere University. At work I build
-  full-stack web software and write embedded C for industrial field devices. In my own time I build apps for
-  everyday problems, mostly in TypeScript and Python.
+  full-stack web software and write embedded C for industrial field devices. In my own time I build open-source
+  Android Auto apps downloaded thousands of times, software for my living-room TV and web apps for everyday problems.
 
 work:
   - org: Aline
@@ -52,8 +52,10 @@ skills:
     items: [TypeScript, Angular, React, Node.js, Hono, Vite, SQLite, PWAs, Playwright, vitest]
   - group: Embedded
     items: [C, STM32, IAR Embedded Workbench, HART protocol]
-  - group: Other languages
-    items: [Python, C++, Java]
+  - group: Android
+    items: [Java, Android SDK, Android for Cars App Library, Shizuku]
+  - group: Linux and TV
+    items: [C++, Qt Quick (QML), Python, Wayland, PipeWire]
   - group: Tools
     items: [Linux, Git, GitHub Actions, Cloudflare Pages]
 

@@ -5,7 +5,10 @@ tagline: "Spotify on the TV: browse and play your music in Kodi with a game cont
 description: "Spotify for Kodi: an add-on that brings Spotify to the TV with a game controller, synced lyrics and a full-screen visualizer over the album art."
 tags: [Kodi add-on, Python]
 card: featured
-order: 5
+group: home
+order: 9
+# Now part of the koti page (projects/koti); /projects/spotify-kodi/ redirects there (public/_redirects).
+hidden: true
 stack: [Python, Kodi add-on API, Spotify Web API, OAuth 2 (PKCE), D-Bus/MPRIS]
 accent: "#d6457f"
 why: "The Spotify options for Kodi kept breaking, so I built my own on top of the official app, and then gave it a visualizer."

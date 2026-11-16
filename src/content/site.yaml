@@ -4,12 +4,24 @@ photo: ./photo.jpg
 photoAlt: Magnus Forsblom smiling on a rooftop terrace, with the Tampere skyline behind him
 cvPhoto: ./photo-cv.jpg
 title: "Magnus Forsblom: software developer"
-description: "Software developer in Tampere: full-stack web apps and embedded software."
+description: "Software developer in Tampere: open-source Android apps, full-stack web apps and embedded software."
 location: Tampere, Finland
+# {downloads} and {stars} become the open-source totals from GitHub, rounded down (e.g. "11,000+").
 hero: >-
   Software developer in Tampere. By day I write embedded C for industrial field devices and full-stack web software.
-  After hours I build the apps I use myself: a grocery price tracker, a live parking map of Tampere and a gym log
-  for my friends.
+  After hours I build open-source Android Auto apps with {downloads} downloads, the home screen of my living-room TV
+  and the web apps I use myself.
+# The project sections on the home and projects pages, in this order. Each project names one in `group:`.
+groups:
+  - id: open-source
+    title: Open source
+    intro: "Free Android apps that bring more to the Android Auto screen, released on GitHub: {downloads} downloads and {stars} stars so far."
+  - id: home
+    title: At home
+    intro: "The PC under the living-room TV runs software I wrote: the home screen, the apps on it and the remote on my phone."
+  - id: web
+    title: Web apps
+    intro: "Phone-first web apps that I and a few friends use every week. Parkki is open to everyone."
 currently:
   - Master's student at Tampere University
   - Software developer at Aline and Satron Instruments
@@ -24,8 +36,8 @@ sourceUrl: https://github.com/GitMag/forsblom.dev
 # What search engines and link previews show. Keep each description about 120–160 characters.
 seo:
   homeTitle: "Magnus Forsblom · Software developer in Tampere, Finland"
-  homeDescription: "Magnus Forsblom is a software developer in Tampere, Finland: full-stack web apps and embedded C for industrial devices. Projects, case studies and CV."
+  homeDescription: "Magnus Forsblom, software developer in Tampere, Finland: open-source Android Auto apps with {downloads} downloads, full-stack web apps and embedded C."
   projectsTitle: "Projects: web apps and tools"
-  projectsDescription: "Apps by Magnus Forsblom with screenshots, block diagrams and specs: a grocery price tracker, a Tampere parking map, a gym log, a pay calculator and more."
+  projectsDescription: "Projects by Magnus Forsblom: AnyAuto and UnknownAuto for Android Auto, a TV home screen, a Tampere parking map, a grocery tracker, a gym log and more."
   aboutTitle: "CV"
   aboutDescription: "CV of Magnus Forsblom, software developer in Tampere: full-stack TypeScript, Angular and Node.js, embedded C on STM32, MSc student at Tampere University."

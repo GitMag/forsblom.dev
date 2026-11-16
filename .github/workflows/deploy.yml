@@ -1,10 +1,13 @@
-# Builds the site, runs every check and publishes it to Cloudflare Pages: on every push to main, and by hand from the
-# Actions tab. A failed check stops the job before the deploy, so the live site stays as it was.
+# Builds the site, runs every check and publishes it to Cloudflare Pages: on every push to main, once a day (so the
+# GitHub numbers of the open-source projects stay current) and by hand from the Actions tab. A failed check stops the
+# job before the deploy, so the live site stays as it was.
 name: Publish
 
 on:
   push:
     branches: [main]
+  schedule:
+    - cron: "17 4 * * *"
   workflow_dispatch:
 
 concurrency:
@@ -22,6 +25,8 @@ jobs:
       CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
       CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
       CONTENT_GUARD: ${{ secrets.CONTENT_GUARD }}
+      # scripts/github-stats.ts: a higher rate limit for the GitHub API
+      GITHUB_TOKEN: ${{ github.token }}
       PROJECT: forsblom-dev
     steps:
       - uses: actions/checkout@v5

@@ -1,7 +1,8 @@
 ---
 // One project: the title block (title, subtitle, description, links, type, status, code), why I built it and the
 // typical application, the clip and the screenshots as numbered figures, the Markdown body as numbered sections,
-// the block diagram, the specification table, the revision history and the previous/next links.
+// the press coverage, the block diagram, the specification table, the revision history and the previous/next links.
+// A GitHub project (`repo`) also shows its downloads, and its releases in the revision history.
 import Base from "../../layouts/Base.astro";
 import TitleBlock from "../../components/TitleBlock.astro";
 import Section from "../../components/Section.astro";
@@ -15,6 +16,7 @@ import { getImage } from "astro:assets";
 import { render } from "astro:content";
 import { listProjects, projectUrl, type Project } from "../../lib/projects";
 import { bareUrl, revision } from "../../lib/site";
+import { formatDate, formatNumber, specsWithStats, statsOf } from "../../lib/github";
 import { breadcrumbNode, graph, projectDescription, softwareNode } from "../../lib/schema";
 
 export async function getStaticPaths() {
@@ -32,8 +34,10 @@ interface Props {
 }
 
 const { project, prev, next } = Astro.props;
-const { title, subtitle, tagline, why, application, diagram, history, tags, stack, specs, links, code, images, video, backdrop } =
+const { title, subtitle, tagline, why, application, diagram, history, tags, stack, links, code, images, video, backdrop, press } =
   project.data;
+const specs = specsWithStats(project);
+const stats = statsOf(project);
 const { Content } = await render(project);
 const status = specs.find((s) => s.label.toLowerCase() === "status")?.value;
 
@@ -146,8 +150,16 @@ for (let i = 0; i < images.length; ) {
       }
       <div>
         <dt>Code</dt>
-        <dd>{code === "private" ? "Private" : <a href={code}>{bareUrl(code)}</a>}</dd>
+        <dd>{code === "private" ? "Private" : <a href={code}>{/^https:\/\/github\.com\//.test(code) ? "GitHub" : bareUrl(code)}</a>}</dd>
       </div>
+      {
+        stats && (
+          <div>
+            <dt>Downloads</dt>
+            <dd>{formatNumber(stats.downloads)}</dd>
+          </div>
+        )
+      }
       <div>
         <dt>Revision</dt>
         <dd>{revision}</dd>
@@ -165,7 +177,7 @@ for (let i = 0; i < images.length; ) {
   }
 
   {
-    video && (
+    video && video.position === "first" && (
       <div class="clip">
         <VideoFigure src={video.src} poster={video.poster} caption={video.caption} />
       </div>
@@ -198,9 +210,48 @@ for (let i = 0; i < images.length; ) {
     )
   }
 
+  {
+    video && video.position === "after" && (
+      <div class="clip clip-after">
+        <VideoFigure src={video.src} poster={video.poster} caption={video.caption} />
+      </div>
+    )
+  }
+
   <div class="prose">
     <Content />
   </div>
+
+  {
+    press.length > 0 && (
+      <Section title="In the press" id="press">
+        <table class="press">
+          <caption>Articles about {title}</caption>
+          <thead>
+            <tr>
+              <th class="date">Date</th>
+              <th>Outlet</th>
+              <th>Article</th>
+            </tr>
+          </thead>
+          <tbody>
+            {[...press]
+              .sort((a, b) => a.date.localeCompare(b.date))
+              .map((a) => (
+                <tr>
+                  <td class="date mono">{formatDate(a.date)}</td>
+                  <td class="outlet">{a.outlet}</td>
+                  <td>
+                    <a href={a.url}>{a.title}</a>
+                    {a.language && <span class="lang"> ({a.language})</span>}
+                  </td>
+                </tr>
+              ))}
+          </tbody>
+        </table>
+      </Section>
+    )
+  }
 
   {
     diagram && (
@@ -215,9 +266,9 @@ for (let i = 0; i < images.length; ) {
   </Section>
 
   {
-    history.length > 0 && (
+    (history.length > 0 || (stats?.releases.length ?? 0) > 0) && (
       <Section title="Revision history" id="revision-history">
-        <RevisionHistory history={history} />
+        <RevisionHistory history={history} releases={stats?.releases} />
       </Section>
     )
   }
@@ -306,6 +357,10 @@ for (let i = 0; i < images.length; ) {
     margin-top: 1.5rem;
   }
 
+  .gallery + .clip-after {
+    margin-top: 1.5rem;
+  }
+
   /* The screenshots */
   .gallery {
     display: grid;
@@ -321,7 +376,8 @@ for (let i = 0; i < images.length; ) {
     --r: 0.462;
   }
 
-  .shot-tv {
+  .shot-tv,
+  .shot-car {
     --r: 1.78;
   }
 
@@ -388,6 +444,28 @@ for (let i = 0; i < images.length; ) {
 
   .prose {
     margin-top: 0.5rem;
+  }
+
+  .press .date {
+    width: 8rem;
+    white-space: nowrap;
+    font-size: 0.85em;
+    color: var(--ink-2);
+  }
+
+  .press .outlet {
+    white-space: nowrap;
+    font-weight: 500;
+  }
+
+  .press .lang {
+    color: var(--ink-2);
+  }
+
+  @media (max-width: 47.99rem) {
+    .press .outlet {
+      white-space: normal;
+    }
   }
 
   .pager {

@@ -4,6 +4,7 @@
 import type { CollectionEntry } from "astro:content";
 import type { Project } from "./projects";
 import { projectUrl } from "./projects";
+import { latestRelease, statsOf } from "./github";
 
 type Site = CollectionEntry<"site">["data"];
 type Cv = CollectionEntry<"cv">["data"];
@@ -57,12 +58,19 @@ export function breadcrumbNode(base: URL, trail: [string, string][]): Node {
   };
 }
 
-/** A project as a piece of software: what it is, its screenshots, when it was made and changed, who made it. */
+/** A project as a piece of software: what it is, its screenshots, when it was made and changed, who made it. A
+ * GitHub project also gets its latest version, download link and licence. */
 export function softwareNode(project: Project, base: URL, description: string, image: string, screenshots: string[]): Node {
-  const { title, subtitle, stack, specs, links, history, tags } = project.data;
+  const { title, subtitle, stack, specs, links, history } = project.data;
   const platform = specs.find((s) => s.label.toLowerCase() === "platform")?.value ?? "";
-  const kodi = /kodi/i.test(platform) || tags.some((t) => /kodi/i.test(t));
-  const dates = history.map((h) => h.date).sort();
+  const [applicationCategory, operatingSystem] = /android/i.test(platform)
+    ? ["UtilitiesApplication", "Android"]
+    : /linux|tv/i.test(platform)
+      ? ["MultimediaApplication", "Linux"]
+      : ["WebApplication", "Any (web browser)"];
+  const stats = statsOf(project);
+  const latest = stats && latestRelease(stats);
+  const dates = [...history.map((h) => h.date), ...(stats?.releases.map((r) => r.date) ?? [])].sort();
   return {
     "@type": "SoftwareApplication",
     "@id": new URL(`${projectUrl(project)}#software`, base).href,
@@ -71,8 +79,11 @@ export function softwareNode(project: Project, base: URL, description: string, i
     description,
     url: links[0]?.url ?? new URL(projectUrl(project), base).href,
     mainEntityOfPage: new URL(projectUrl(project), base).href,
-    applicationCategory: kodi ? "MultimediaApplication" : "WebApplication",
-    operatingSystem: kodi ? "Linux (Kodi)" : "Any (web browser)",
+    applicationCategory,
+    operatingSystem,
+    ...(latest ? { softwareVersion: latest.tag.replace(/^v/i, ""), downloadUrl: `${stats!.url}/releases/latest` } : {}),
+    ...(stats ? { isAccessibleForFree: true } : {}),
+    ...(stats?.license ? { license: `https://spdx.org/licenses/${stats.license}.html` } : {}),
     image: new URL(image, base).href,
     screenshot: screenshots.map((src) => new URL(src, base).href),
     keywords: stack.join(", "),

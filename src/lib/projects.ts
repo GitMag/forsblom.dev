@@ -1,12 +1,29 @@
 // Helpers over the projects collection, shared by the pages.
-import { getCollection, type CollectionEntry } from "astro:content";
+import { getCollection, getEntry, type CollectionEntry } from "astro:content";
 
 export type Project = CollectionEntry<"projects">;
+export type Group = { id: string; title: string; intro?: string; projects: Project[] };
 
-/** Every project that is not hidden, in the order given by `order` in the front matter. */
+/** Every project that is not hidden: group by group in site.yaml's order, then by `order` inside a group. */
 export async function listProjects(): Promise<Project[]> {
+  return (await listGroups()).flatMap((g) => g.projects);
+}
+
+/** The project sections of site.yaml (`groups`), each with its projects in `order`; empty groups are left out. */
+export async function listGroups(): Promise<Group[]> {
+  const site = (await getEntry("site", "site"))!.data;
   const projects = await getCollection("projects", (p) => !p.data.hidden);
-  return projects.sort((a, b) => a.data.order - b.data.order);
+  for (const p of projects) {
+    if (!site.groups.some((g) => g.id === p.data.group)) {
+      throw new Error(`${p.id}: group "${p.data.group}" is not one of the groups in site.yaml`);
+    }
+  }
+  return site.groups
+    .map((g) => ({
+      ...g,
+      projects: projects.filter((p) => p.data.group === g.id).sort((a, b) => a.data.order - b.data.order),
+    }))
+    .filter((g) => g.projects.length > 0);
 }
 
 export function projectUrl(project: Project): string {

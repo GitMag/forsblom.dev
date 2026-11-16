@@ -1,13 +1,28 @@
 ---
 // A project's revision history (`history` in the front matter, oldest first) as a numbered table, newest first
-// like a datasheet's: Rev · Date · Change.
+// like a datasheet's: Rev · Date · Change. With `releases` (a GitHub project), a revision named like a release tag
+// ("0.10" or "v0.10") links to its release notes, and a release with no history line yet gets a row of its own
+// that points to them, so a new release shows up without touching the content file.
+import type { Release } from "../lib/github";
+
 interface Props {
   history: { date: string; rev: string; change: string }[];
+  releases?: Release[];
   caption?: string;
 }
 
-const { history, caption = "Revision history" } = Astro.props;
-const rows = [...history].reverse();
+const { history, releases = [], caption = "Revision history" } = Astro.props;
+const bare = (tag: string) => tag.replace(/^v/i, "");
+const releaseOf = (rev: string) => releases.find((r) => bare(r.tag) === bare(rev));
+type Row = { date: string; rev: string; change: string; url?: string; notesOnly?: boolean };
+const rows: Row[] = [
+  ...history.map((h) => ({ ...h, url: releaseOf(h.rev)?.url })),
+  ...releases
+    .filter((r) => !history.some((h) => bare(h.rev) === bare(r.tag)))
+    .map((r) => ({ date: r.date, rev: bare(r.tag), change: "", url: r.url, notesOnly: true })),
+]
+  .sort((a, b) => a.date.localeCompare(b.date))
+  .reverse();
 ---
 
 <table class="history">
@@ -23,9 +38,9 @@ const rows = [...history].reverse();
     {
       rows.map((r) => (
         <tr>
-          <td class="rev mono">{r.rev}</td>
+          <td class="rev mono">{r.url ? <a href={r.url}>{r.rev}</a> : r.rev}</td>
           <td class="date mono">{r.date}</td>
-          <td>{r.change}</td>
+          <td>{r.notesOnly ? <a href={r.url}>Release notes on GitHub</a> : r.change}</td>
         </tr>
       ))
     }
@@ -34,9 +49,13 @@ const rows = [...history].reverse();
 
 <style>
   .rev {
-    width: 3rem;
+    width: 3.5rem;
     font-weight: 500;
     color: var(--accent-ink, var(--ink));
+  }
+
+  .rev a {
+    color: inherit;
   }
 
   .date {

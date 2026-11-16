@@ -5,6 +5,7 @@ tagline: Log your work hours and see what each payday really brings, before the 
 description: "Tunnit: log part-time work hours and see each payday's net pay, withholding tax and the student aid limit before the payslip arrives. Works offline."
 tags: [Web app, PWA, Offline]
 card: featured
+group: web
 order: 4
 stack: [TypeScript, React, TanStack Query, Hono, SQLite, vitest, Playwright, PWAs]
 accent: "#c8651b"

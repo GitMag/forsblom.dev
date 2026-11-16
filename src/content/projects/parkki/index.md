@@ -5,7 +5,8 @@ tagline: A live map of every parking area in Tampere, coloured by what parking c
 description: "Parkki: a live map of every parking area in Tampere, coloured by price, parking disc and time limits for the time you stay. Built on the city's open data."
 tags: [Web, Open data, Live]
 card: featured
-order: 2
+group: web
+order: 1
 stack: [TypeScript, React, MapLibre GL, Vite, vitest, GitHub Actions, Cloudflare Pages]
 accent: "#7b4bd6"
 why: "I wanted one map that answers where I can park, for how long and for how much, without reading every sign on the street."

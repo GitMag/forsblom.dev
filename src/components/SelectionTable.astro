@@ -1,15 +1,24 @@
 ---
-// The project selection guide: one row per project (number, name, description, platform, status), each row a
-// link to the project page. On a phone the description and platform columns are left out.
-import { projectUrl, type Project } from "../lib/projects";
+// The project selection guide: the project sections as row groups ("2  Open source"), one row per project (number,
+// name, description, platform, code, status), each row a link to the project page. The numbers match the page's
+// sections and entries: the first group is section `first`. On a phone the description, platform and code columns
+// are left out.
+import { projectUrl, type Group, type Project } from "../lib/projects";
+import { formatNumber, statsOf } from "../lib/github";
 
 interface Props {
-  projects: Project[];
+  groups: Group[];
   caption: string;
+  /** The section number of the first group on the page. */
+  first: number;
 }
 
-const { projects, caption } = Astro.props;
+const { groups, caption, first } = Astro.props;
 const spec = (p: Project, label: string) => p.data.specs.find((s) => s.label.toLowerCase() === label)?.value;
+const code = (p: Project) => {
+  const stats = statsOf(p);
+  return stats ? `GitHub, ${formatNumber(stats.downloads)} downloads` : p.data.code === "private" ? "Private" : "Public";
+};
 ---
 
 <table class="select">
@@ -20,20 +29,29 @@ const spec = (p: Project, label: string) => p.data.specs.find((s) => s.label.toL
       <th>Project</th>
       <th class="wide">Description</th>
       <th class="wide">Platform</th>
+      <th class="wide">Code</th>
       <th>Status</th>
     </tr>
   </thead>
-  <tbody>
-    {
-      projects.map((p, i) => (
+  {
+    groups.map((g, gi) => (
+      <tbody>
+        <tr class="group">
+          <th colspan="6" scope="rowgroup">
+            <span class="mono">{first + gi}</span>
+            {g.title}
+          </th>
+        </tr>
+        {g.projects.map((p, i) => (
         <tr data-project={p.id}>
-          <td class="num mono">{i + 1}</td>
+          <td class="num mono">{`${first + gi}.${i + 1}`}</td>
           <th scope="row">
             <a href={projectUrl(p)}>{p.data.title}</a>
             <span class="subtitle">{p.data.subtitle}</span>
           </th>
           <td class="wide">{p.data.tagline}</td>
           <td class="wide">{spec(p, "platform")}</td>
+          <td class="wide code">{code(p)}</td>
           <td>
             {spec(p, "status") && (
               <span class="status">
@@ -43,9 +61,10 @@ const spec = (p: Project, label: string) => p.data.specs.find((s) => s.label.toL
             )}
           </td>
         </tr>
-      ))
-    }
-  </tbody>
+        ))}
+      </tbody>
+    ))
+  }
 </table>
 
 <style>
@@ -53,8 +72,27 @@ const spec = (p: Project, label: string) => p.data.specs.find((s) => s.label.toL
     position: relative;
   }
 
-  tbody tr:hover {
+  tbody tr:not(.group):hover {
     background: var(--fill);
+  }
+
+  /* A section's heading row: "2  Open source". */
+  .group th {
+    padding-top: 1.1rem;
+    font-weight: 600;
+    color: var(--ink);
+    background: none;
+  }
+
+  .group .mono {
+    display: inline-block;
+    min-width: 2.75rem;
+    color: var(--ink-2);
+    font-weight: 500;
+  }
+
+  .code {
+    white-space: nowrap;
   }
 
   /* The row number with a solid chip in the project's family colour: the row marker. */
@@ -104,7 +142,11 @@ const spec = (p: Project, label: string) => p.data.specs.find((s) => s.label.toL
   }
 
   .wide {
-    width: 30%;
+    width: 24%;
+  }
+
+  .wide.code {
+    width: auto;
   }
 
   @media (max-width: 47.99rem) {

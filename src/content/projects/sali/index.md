@@ -5,6 +5,7 @@ tagline: A gym tracker for a few friends, made for logging between sets.
 description: "Sali: a gym tracker web app for a few friends, made for logging sets with one thumb, with a rest timer, progress charts and shared workouts."
 tags: [Web app, PWA]
 card: featured
+group: web
 order: 3
 stack: [TypeScript, React, TanStack Query, Hono, SQLite, Vite, vitest, Playwright, PWAs]
 accent: "#0e8a7a"

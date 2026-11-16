@@ -1,6 +1,7 @@
 ---
-// The home page: the title block (name, role, photo, what I'm doing now, contact), 1 Overview (the intro and
-// three buttons) and 2 Projects (the selection table, then one entry per project).
+// The home page: the title block (name, role, photo, what I'm doing now, contact), 1 Overview (the intro, the
+// "Featured in" line, three buttons and the selection table), then one numbered section per project group
+// (site.yaml `groups`: 2 Open source, 3 At home, 4 Web apps), each with its project entries.
 import Base from "../layouts/Base.astro";
 import TitleBlock from "../components/TitleBlock.astro";
 import Section from "../components/Section.astro";
@@ -8,15 +9,20 @@ import SelectionTable from "../components/SelectionTable.astro";
 import ProjectEntry from "../components/ProjectEntry.astro";
 import { getImage } from "astro:assets";
 import { getEntry } from "astro:content";
-import { listProjects } from "../lib/projects";
+import { listGroups } from "../lib/projects";
+import { fillTotals } from "../lib/github";
 import { graph, personNode, websiteNode } from "../lib/schema";
 import { bareUrl, revision, roleFrom } from "../lib/site";
 
 const site = (await getEntry("site", "site"))!.data;
-const projects = await listProjects();
-const featured = projects.filter((p) => p.data.card === "featured");
-const small = projects.filter((p) => p.data.card === "small");
+const groups = await listGroups();
+const projects = groups.flatMap((g) => g.projects);
 const role = roleFrom(site.title);
+// "Featured in": every outlet that wrote about a project, oldest article first, each named once.
+const outlets = projects
+  .flatMap((p) => p.data.press.map((a) => ({ ...a, project: p })))
+  .sort((a, b) => a.date.localeCompare(b.date))
+  .filter((a, i, all) => all.findIndex((b) => b.outlet === a.outlet) === i);
 
 // Structured data for search engines: the site and the person (src/lib/schema.ts).
 const cv = (await getEntry("cv", "cv"))!.data;
@@ -24,7 +30,7 @@ const photo = site.photo ? await getImage({ src: site.photo, width: 600, format:
 const jsonLd = graph(websiteNode(site, Astro.site!), personNode(site, cv, Astro.site!, photo?.src));
 ---
 
-<Base fullTitle={site.seo.homeTitle} description={site.seo.homeDescription}>
+<Base fullTitle={site.seo.homeTitle} description={fillTotals(site.seo.homeDescription)}>
   <Fragment slot="head">
     <script type="application/ld+json" is:inline set:html={jsonLd} />
   </Fragment>
@@ -50,21 +56,42 @@ const jsonLd = graph(websiteNode(site, Astro.site!), personNode(site, cv, Astro.
   </TitleBlock>
 
   <Section title="Overview" id="overview">
-    <p class="lead">{site.hero}</p>
+    <p class="lead">{fillTotals(site.hero)}</p>
+    {
+      outlets.length > 0 && (
+        <p class="featured">
+          <span class="label">Featured in</span>
+          {outlets.map((a, i) => (
+            <>
+              {i > 0 && <span class="sep" aria-hidden="true"> · </span>}
+              <a href={a.url}>{a.outlet}</a>
+            </>
+          ))}
+        </p>
+      )
+    }
     <div class="actions">
       <a class="btn btn-primary" href="#projects">Projects</a>
       <a class="btn" href="/about/">About / CV</a>
       <a class="btn" href={`mailto:${site.email}`}>Email</a>
     </div>
-  </Section>
-
-  <Section title="Projects" id="projects">
-    <SelectionTable projects={projects} caption="Project selection guide" />
-    <div class="entries">
-      {featured.map((p, i) => <ProjectEntry project={p} eager={i === 0} />)}
-      {small.map((p) => <ProjectEntry project={p} compact />)}
+    <div class="guide" id="projects">
+      <SelectionTable groups={groups} first={2} caption="Project selection guide" />
     </div>
   </Section>
+
+  {
+    groups.map((g, gi) => (
+      <Section title={g.title} id={g.id}>
+        {g.intro && <p class="intro">{fillTotals(g.intro)}</p>}
+        <div class="entries">
+          {g.projects.map((p, i) => (
+            <ProjectEntry project={p} compact={p.data.card === "small"} eager={gi === 0 && i === 0} />
+          ))}
+        </div>
+      </Section>
+    ))
+  }
 </Base>
 
 <style>
@@ -72,7 +99,33 @@ const jsonLd = graph(websiteNode(site, Astro.site!), personNode(site, cv, Astro.
     margin-top: 1.5rem;
   }
 
-  .entries {
+  .featured {
+    margin-top: 1.25rem;
+    max-width: 44em;
+    color: var(--ink-2);
+    text-wrap: pretty;
+  }
+
+  .featured .label {
+    margin-right: 0.6em;
+  }
+
+  .featured a {
+    color: var(--ink);
+  }
+
+  .guide {
     margin-top: 2.5rem;
+    scroll-margin-top: 1rem;
+  }
+
+  .intro {
+    max-width: 40em;
+    color: var(--ink-2);
+    text-wrap: pretty;
+  }
+
+  .entries {
+    margin-top: 1.5rem;
   }
 </style>

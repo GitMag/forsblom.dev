@@ -6,6 +6,7 @@
 import Figure from "./Figure.astro";
 import SpecTable from "./SpecTable.astro";
 import { projectUrl, type Project } from "../lib/projects";
+import { specsWithStats } from "../lib/github";
 
 interface Props {
   project: Project;
@@ -15,9 +16,10 @@ interface Props {
 }
 
 const { project, compact = false, eager = false } = Astro.props;
-const { title, subtitle, tagline, why, application, specs, images: shots, video } = project.data;
-// A project with a clip shows the clip's poster frame first, as its still.
-const images = video ? [{ src: video.poster, alt: video.caption }, ...shots] : shots;
+const { title, subtitle, tagline, why, application, images: shots, video } = project.data;
+const specs = specsWithStats(project);
+// The first screenshot is the entry's picture; a project with a clip and no screenshots shows the clip's poster.
+const images = shots.length > 0 ? shots : video ? [{ src: video.poster, alt: video.caption }] : [];
 const portrait = images[0] ? images[0].src.height > images[0].src.width : false;
 const shown = !compact && portrait ? images.slice(0, 2) : images.slice(0, 1);
 const sizes = compact

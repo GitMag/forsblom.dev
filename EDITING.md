@@ -5,6 +5,7 @@ All text and images are in `src/content/`. You never need to touch code to chang
 | What you want to change | File |
 | --- | --- |
 | Home page intro, the "currently" lines, page title, footer links | `src/content/site.yaml` |
+| The project sections (Open source, At home, Web apps): names, order, intro lines | `groups:` in `src/content/site.yaml` |
 | What Google and link previews show for the home, projects and CV pages | `seo:` in `src/content/site.yaml` |
 | Your photo | `src/content/photo.jpg` (a portrait, about 4:5); `photo:` and `photoAlt:` in `site.yaml` |
 | The photo in the CV PDF | `src/content/photo-cv.jpg`; `cvPhoto:` in `site.yaml` (leave out to use the same photo) |
@@ -35,7 +36,10 @@ tagline: A gym tracker for …    # one sentence, shown on the cards
 description: "Sali: a gym …"    # what Google shows (120–160 characters); left out = the tagline
 tags: [Web app, PWA]            # small labels
 card: featured                  # featured = big card on the home page, small = smaller card
-order: 3                        # position, smallest first
+group: web                      # the section it's listed in: an id from `groups:` in site.yaml
+order: 3                        # position inside its section, smallest first
+repo: GitMag/AnyAuto            # optional: a public GitHub repo; stars, downloads and releases are fetched by the
+                                # build (see "GitHub numbers" below)
 stack: [TypeScript, React]      # technologies; a CV skill with the same name links here
 accent: "#0e8a7a"               # the app's own colour: markers, bands and screenshot panels
 why: "I wanted …"               # why you built it, in your own voice; shown as a quote on the project page and
@@ -55,14 +59,21 @@ links:                          # buttons, optional
   - label: Open Parkki
     url: https://parkki-tampere.pages.dev/
 code: private                   # or the URL of the public code, e.g. https://github.com/GitMag/x
+press:                          # optional: articles about the project, shown on its page; the outlets also go in the
+  - outlet: Android Authority   # home page's "Featured in" line
+    title: "The article's headline"
+    url: https://…
+    date: "2026-10-30"
+    language: Italian           # only when it isn't in English
 images:                         # optional; the first one is the card picture and the cover's product shot
   - src: ./01-train.png         # a file in the same folder
     alt: What the picture shows, in one sentence.
-    frame: phone                # phone, tv, browser or none
+    frame: phone                # phone, tv, car, browser or none
 video:                          # optional: a short muted clip, shown first on the page
   src: /media/clip.mp4          # the file goes in public/media/
   poster: ./00-poster.jpg       # a still shown until it plays
   caption: What the clip shows.
+  position: after               # optional: under the screenshots instead of before them
 hidden: false                   # true = left off the site
 ```
 
@@ -71,9 +82,26 @@ Under the second `---` is the page text in Markdown: `## Heading`, paragraphs, `
 - **Add a project:** copy a project folder, rename it, edit `index.md` and replace the images.
 - **Swap a screenshot:** put the new file in the folder with the same name, or a new name and change `src:`.
   Phone screenshots look best at 720 × 1560 px (a 360 × 780 phone at 2×), TV ones at 1920 × 1080 or larger.
-- **Reorder or feature projects:** change `order` and `card`.
+- **Reorder or feature projects:** change `order` and `card`. To move one to another section, change `group`.
 - **Hide a project for a while:** `hidden: true`.
 - On a project page every screenshot opens larger when clicked; nothing to set. The clip (`video`) plays in place.
+
+## GitHub numbers
+
+Every build first runs `node scripts/github-stats.ts` (also `npm run stats`), which asks GitHub for the stars,
+downloads and releases of every project with `repo:` and saves them in `src/data/github-stats.json`. The pages read
+that file:
+
+- the project's spec table gets Downloads, GitHub stars and Latest release rows (before Status);
+- its revision history links each revision named like a release (`rev: "0.10"` ↔ `v0.10`) to its release notes,
+  and a new release without a history line shows up by itself, pointing to its notes. Write the line when you like;
+- in `site.yaml`, `{downloads}` and `{stars}` in the hero, the groups' intros and the SEO descriptions become the
+  totals, rounded down so the text doesn't change every day (e.g. "11,000+").
+
+The site is also rebuilt once a day by GitHub Actions, so the numbers stay current without commits. When GitHub can't
+be reached, the build keeps the numbers already in the file. The file changes with every local build: commit it now
+and then, it's only the fallback. (GitHub pauses scheduled runs in a repo with no commits for 60 days; a push or
+**Run workflow** in the Actions tab starts them again.)
 
 ## CV (`cv.yaml`)
 

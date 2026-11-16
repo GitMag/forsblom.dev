@@ -22,8 +22,28 @@ const projects = defineCollection({
       tags: z.array(z.string()).min(1),
       /** featured = a large card on the home page; small = a smaller card under them. */
       card: z.enum(["featured", "small"]),
-      /** Order on the home page and the projects page, smallest first. */
+      /** The section it is listed in: the id of one of the `groups` in site.yaml. */
+      group: z.string(),
+      /** Order inside its group on the home page and the projects page, smallest first. */
       order: z.number(),
+      /** The public GitHub repository ("owner/name"): stars, downloads and releases are fetched at every build. */
+      repo: z
+        .string()
+        .regex(/^[\w.-]+\/[\w.-]+$/, "owner/name, e.g. GitMag/AnyAuto")
+        .optional(),
+      /** Articles about the project: shown on its page, and the outlets in the home page's "Featured in" line. */
+      press: z
+        .array(
+          z.object({
+            outlet: z.string(),
+            title: z.string(),
+            url: z.url(),
+            date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "a date like 2026-10-31"),
+            /** The article's language, when it isn't English, e.g. "Italian". */
+            language: z.string().optional(),
+          }),
+        )
+        .default([]),
       stack: z.array(z.string()).min(1),
       /** The app's own colour (#rrggbb), used for this project's markers, bands and screenshot panels. */
       accent: z.string().regex(/^#[0-9a-fA-F]{6}$/, "a colour like #2a78d6"),
@@ -54,7 +74,7 @@ const projects = defineCollection({
           z.object({
             src: image(),
             alt: z.string(),
-            frame: z.enum(["phone", "tv", "browser", "none"]).default("none"),
+            frame: z.enum(["phone", "tv", "car", "browser", "none"]).default("none"),
           }),
         )
         .default([]),
@@ -64,6 +84,8 @@ const projects = defineCollection({
           src: z.string().regex(/^\/media\/[\w.-]+\.mp4$/, "a file in public/media/, e.g. /media/clip.mp4"),
           poster: image(),
           caption: z.string(),
+          /** first = before the screenshots (the default); after = under them. */
+          position: z.enum(["first", "after"]).default("first"),
         })
         .optional(),
       /** true = left out of the site (for a page that isn't ready). */
@@ -83,7 +105,12 @@ const site = defineCollection({
     title: z.string(),
     description: z.string(),
     location: z.string(),
+    /** The home page intro. {downloads} and {stars} become the open-source projects' totals, e.g. "11,000+". */
     hero: z.string(),
+    /** The project sections, in this order; every project names one in `group`. */
+    groups: z
+      .array(z.object({ id: z.string(), title: z.string(), intro: z.string().optional() }))
+      .min(1),
     currently: z.array(z.string()),
     email: z.email(),
     links: z.array(link),
