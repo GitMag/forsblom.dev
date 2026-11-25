@@ -2,7 +2,7 @@
 title: koti
 subtitle: TV home screen
 tagline: "The home screen of my living-room TV PC: every app and game on one game controller, with my phone as the remote."
-description: "koti: a home screen for a Linux TV PC, with apps, Spotify and YouTube on one game controller, its own volume and Bluetooth, and a phone remote. Qt, C++ and Python."
+description: "koti: a home screen for a Linux TV PC, with apps, Spotify and YouTube on one game controller, its own volume and Bluetooth, and a phone remote. Qt, C++, Python."
 tags: [Linux, Qt, TV]
 card: featured
 group: home

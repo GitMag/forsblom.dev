@@ -1,12 +1,12 @@
 {
-  "fetchedAt": "2026-11-25T09:42:16.236Z",
+  "fetchedAt": "2026-11-25T10:15:10.250Z",
   "repos": {
     "GitMag/AnyAuto": {
       "url": "https://github.com/GitMag/AnyAuto",
       "stars": 138,
       "forks": 7,
       "license": "GPL-3.0",
-      "downloads": 5383,
+      "downloads": 5385,
       "releases": [
         {
           "tag": "v0.3",
@@ -54,16 +54,16 @@
           "tag": "v0.10",
           "date": "2026-11-16",
           "url": "https://github.com/GitMag/AnyAuto/releases/tag/v0.10",
-          "downloads": 2838
+          "downloads": 2840
         }
       ]
     },
     "GitMag/UnknownAuto": {
       "url": "https://github.com/GitMag/UnknownAuto",
-      "stars": 282,
+      "stars": 283,
       "forks": 11,
       "license": "MIT",
-      "downloads": 11371,
+      "downloads": 11377,
       "releases": [
         {
           "tag": "v1.0",
@@ -99,7 +99,7 @@
           "tag": "v1.6",
           "date": "2026-11-12",
           "url": "https://github.com/GitMag/UnknownAuto/releases/tag/v1.6",
-          "downloads": 3743
+          "downloads": 3749
         }
       ]
     }

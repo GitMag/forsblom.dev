@@ -2,7 +2,7 @@
 title: Raha
 subtitle: Spending tracker
 tagline: Every bank transaction sorted into categories, per pay period, and how much is left to spend before payday.
-description: "Raha: a private spending tracker that syncs bank accounts, sorts transactions with rules and an AI model, splits shared costs and projects savings goals. Security first."
+description: "Raha: a security-first spending tracker that syncs bank accounts, sorts transactions with rules and an AI model, splits shared costs and projects savings goals."
 tags: [Web app, PWA, Security]
 card: small
 group: web

@@ -40,7 +40,9 @@ const {
   noindex = false,
   project,
 } = Astro.props;
-const fullTitle = Astro.props.fullTitle ?? (title ? `${title} · ${site.name}` : site.title);
+// "Page · Name", or the page's own title alone when that would pass 60 characters (search results cut longer ones).
+const named = title ? `${title} · ${site.name}` : site.title;
+const fullTitle = Astro.props.fullTitle ?? (title && named.length > 60 ? title : named);
 const canonical = new URL(Astro.url.pathname.replace(/\/?$/, "/"), Astro.site);
 const ogImage = new URL(image, Astro.site);
 ---

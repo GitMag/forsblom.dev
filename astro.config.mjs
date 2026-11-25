@@ -24,7 +24,10 @@ export default defineConfig({
       filter: (page) => !page.includes("/og/") && !page.includes("/404"),
       serialize(item) {
         const slug = item.url.match(/\/projects\/([^/]+)\/$/)?.[1];
-        const date = slug ? projectDates[slug] : undefined;
+        // the home page and /projects/ change whenever a project does: the newest project date
+        const newest = Object.values(projectDates).filter(Boolean).sort().at(-1);
+        const path = new URL(item.url).pathname;
+        const date = slug ? projectDates[slug] : path === "/" || path === "/projects/" ? newest : undefined;
         return date ? { ...item, lastmod: new Date(date).toISOString() } : item;
       },
     }),
