@@ -20,7 +20,10 @@ const projects = defineCollection({
       /** The search-engine description; left out, it is the tagline plus "Built with …" from the stack. */
       description: z.string().optional(),
       tags: z.array(z.string()).min(1),
-      /** featured = a large card on the home page; small = a smaller card under them. */
+      /**
+       * featured = a full entry on the home page; small = a small card in the strip under its section's full
+       * entries (they are numbered after them). The projects page shows every project as a full entry.
+       */
       card: z.enum(["featured", "small"]),
       /** The section it is listed in: the id of one of the `groups` in site.yaml. */
       group: z.string(),
@@ -109,7 +112,15 @@ const site = defineCollection({
     hero: z.string(),
     /** The project sections, in this order; every project names one in `group`. */
     groups: z
-      .array(z.object({ id: z.string(), title: z.string(), intro: z.string().optional() }))
+      .array(
+        z.object({
+          id: z.string(),
+          title: z.string(),
+          intro: z.string().optional(),
+          /** The line over the section's strip of small cards on the home page: a bold lead, then the text. */
+          strip: z.object({ lead: z.string(), text: z.string().optional() }).optional(),
+        }),
+      )
       .min(1),
     currently: z.array(z.string()),
     email: z.email(),

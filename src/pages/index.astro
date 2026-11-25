@@ -1,23 +1,28 @@
 ---
 // The home page: the title block (name, role, photo, what I'm doing now, contact), 1 Overview (the intro, the
-// "Featured in" line, three buttons and the selection table), then one numbered section per project group
-// (site.yaml `groups`: 2 Open source, 3 At home, 4 Web apps), each with its project entries.
+// "Featured in" line and three buttons), then one numbered section per project group (site.yaml `groups`:
+// 2 Open source, 3 At home, 4 Web apps) with its featured projects as full entries and its small ones (`card: small`)
+// as a strip of small cards under them, and last the selection table of every project (Selection guide).
 import Base from "../layouts/Base.astro";
 import TitleBlock from "../components/TitleBlock.astro";
 import Section from "../components/Section.astro";
 import SelectionTable from "../components/SelectionTable.astro";
 import ProjectEntry from "../components/ProjectEntry.astro";
+import ProjectStrip from "../components/ProjectStrip.astro";
 import { getImage } from "astro:assets";
 import { getEntry } from "astro:content";
-import { listGroups } from "../lib/projects";
+import { isSmall, listGroups } from "../lib/projects";
 import { fillTotals } from "../lib/github";
 import { graph, personNode, websiteNode } from "../lib/schema";
-import { bareUrl, revision, roleFrom } from "../lib/site";
+import { bareUrl, numberWord, revision, roleFrom } from "../lib/site";
 
 const site = (await getEntry("site", "site"))!.data;
 const groups = await listGroups();
 const projects = groups.flatMap((g) => g.projects);
 const role = roleFrom(site.title);
+// The button to the projects page goes under the last strip of small cards.
+const lastStrip = groups.findLast((g) => g.projects.some(isSmall))?.id;
+const allLabel = `All ${numberWord(projects.length)} projects`;
 // "Featured in": every outlet that wrote about a project, oldest article first, each named once.
 const outlets = projects
   .flatMap((p) => p.data.press.map((a) => ({ ...a, project: p })))
@@ -48,7 +53,7 @@ const jsonLd = graph(websiteNode(site, Astro.site!), personNode(site, cv, Astro.
           {site.links.map((l) => <><br /><a href={l.url}>{bareUrl(l.url)}</a></>)}
         </dd>
       </div>
-      <div>
+      <div class="tb-rev">
         <dt>Revision</dt>
         <dd>{revision}</dd>
       </div>
@@ -71,27 +76,42 @@ const jsonLd = graph(websiteNode(site, Astro.site!), personNode(site, cv, Astro.
       )
     }
     <div class="actions">
-      <a class="btn btn-primary" href="#projects">Projects</a>
+      <a class="btn btn-primary" href={`#${groups[0].id}`}>Projects</a>
       <a class="btn" href="/about/">About / CV</a>
       <a class="btn" href={`mailto:${site.email}`}>Email</a>
-    </div>
-    <div class="guide" id="projects">
-      <SelectionTable groups={groups} first={2} caption="Project selection guide" />
     </div>
   </Section>
 
   {
-    groups.map((g, gi) => (
-      <Section title={g.title} id={g.id}>
-        {g.intro && <p class="intro">{fillTotals(g.intro)}</p>}
-        <div class="entries">
-          {g.projects.map((p, i) => (
-            <ProjectEntry project={p} compact={p.data.card === "small"} eager={gi === 0 && i === 0} />
-          ))}
-        </div>
-      </Section>
-    ))
+    groups.map((g, gi) => {
+      const small = g.projects.filter(isSmall);
+      return (
+        <Section title={g.title} id={g.id}>
+          {g.intro && <p class="intro">{fillTotals(g.intro)}</p>}
+          <div class="entries">
+            {g.projects
+              .filter((p) => !isSmall(p))
+              .map((p, i) => (
+                <ProjectEntry project={p} eager={gi === 0 && i === 0} />
+              ))}
+            {small.length > 0 && (
+              <ProjectStrip
+                projects={small}
+                lead={g.strip?.lead}
+                text={g.strip?.text}
+                allLabel={g.id === lastStrip ? allLabel : undefined}
+              />
+            )}
+          </div>
+        </Section>
+      );
+    })
   }
+
+  {/* Every project in one table; the numbers are the sections and entries above. */}
+  <Section title="Selection guide" id="projects">
+    <SelectionTable groups={groups} first={2} caption="Project selection guide" />
+  </Section>
 </Base>
 
 <style>
@@ -112,11 +132,6 @@ const jsonLd = graph(websiteNode(site, Astro.site!), personNode(site, cv, Astro.
 
   .featured a {
     color: var(--ink);
-  }
-
-  .guide {
-    margin-top: 2.5rem;
-    scroll-margin-top: 1rem;
   }
 
   .intro {

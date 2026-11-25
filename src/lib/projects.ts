@@ -2,14 +2,24 @@
 import { getCollection, getEntry, type CollectionEntry } from "astro:content";
 
 export type Project = CollectionEntry<"projects">;
-export type Group = { id: string; title: string; intro?: string; projects: Project[] };
+export type Group = {
+  id: string;
+  title: string;
+  intro?: string;
+  /** The line over the strip of small cards on the home page. */
+  strip?: { lead: string; text?: string };
+  projects: Project[];
+};
 
-/** Every project that is not hidden: group by group in site.yaml's order, then by `order` inside a group. */
+/** Every project that is not hidden: group by group in site.yaml's order, in each group's own order (listGroups). */
 export async function listProjects(): Promise<Project[]> {
   return (await listGroups()).flatMap((g) => g.projects);
 }
 
-/** The project sections of site.yaml (`groups`), each with its projects in `order`; empty groups are left out. */
+/**
+ * The project sections of site.yaml (`groups`), each with its projects: the featured ones in `order`, then the
+ * small ones in `order`, so a project has the same number ("4.3") on every page. Empty groups are left out.
+ */
 export async function listGroups(): Promise<Group[]> {
   const site = (await getEntry("site", "site"))!.data;
   const projects = await getCollection("projects", (p) => !p.data.hidden);
@@ -21,10 +31,15 @@ export async function listGroups(): Promise<Group[]> {
   return site.groups
     .map((g) => ({
       ...g,
-      projects: projects.filter((p) => p.data.group === g.id).sort((a, b) => a.data.order - b.data.order),
+      projects: projects
+        .filter((p) => p.data.group === g.id)
+        .sort((a, b) => Number(isSmall(a)) - Number(isSmall(b)) || a.data.order - b.data.order),
     }))
     .filter((g) => g.projects.length > 0);
 }
+
+/** true for a project shown as a small card in its section's strip on the home page (`card: small`). */
+export const isSmall = (project: Project) => project.data.card === "small";
 
 export function projectUrl(project: Project): string {
   return `/projects/${project.id}/`;

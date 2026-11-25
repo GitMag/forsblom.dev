@@ -1,8 +1,8 @@
 ---
-// One project in a list (home page, projects page): "N.n Title — subtitle", the one-line description, the typical
-// application, three key specs and the first screenshot(s) as figures on a panel in the project's colour.
-// The whole entry is a link to the project page. A full entry with phone screenshots shows two of them side by
-// side; compact = one small figure, for the small projects.
+// One project in a list (home page, projects page): "N.n Title — subtitle", why I built it, the typical
+// application, a few key specs and the first screenshot(s) as figures on a panel in the project's colour.
+// The whole entry is a link to the project page, and "Datasheet →" under the specs says so. An entry with phone
+// screenshots shows two of them side by side. (The small cards of the home page are ProjectStrip.astro.)
 import Figure from "./Figure.astro";
 import SpecTable from "./SpecTable.astro";
 import { projectUrl, type Project } from "../lib/projects";
@@ -10,45 +10,40 @@ import { specsWithStats } from "../lib/github";
 
 interface Props {
   project: Project;
-  compact?: boolean;
   /** true for the first entry on the page, so its picture loads first. */
   eager?: boolean;
 }
 
-const { project, compact = false, eager = false } = Astro.props;
-const { title, subtitle, tagline, why, application, images: shots, video } = project.data;
+const { project, eager = false } = Astro.props;
+const { title, subtitle, tagline, why, application, stack, images: shots, video } = project.data;
 const specs = specsWithStats(project);
 // The first screenshot is the entry's picture; a project with a clip and no screenshots shows the clip's poster.
 const images = shots.length > 0 ? shots : video ? [{ src: video.poster, alt: video.caption }] : [];
 const portrait = images[0] ? images[0].src.height > images[0].src.width : false;
-const shown = !compact && portrait ? images.slice(0, 2) : images.slice(0, 1);
-const sizes = compact
-  ? portrait
-    ? "(min-width: 48rem) 9rem, 32vw"
-    : "(min-width: 48rem) 17rem, 88vw"
-  : portrait
-    ? "(min-width: 48rem) 13rem, 40vw"
-    : "(min-width: 48rem) 32rem, 88vw";
+const shown = portrait ? images.slice(0, 2) : images.slice(0, 1);
+const sizes = portrait ? "(min-width: 48rem) 13rem, 40vw" : "(min-width: 48rem) 32rem, 88vw";
 const url = projectUrl(project);
 ---
 
-<article class:list={["entry", "sub", { compact, portrait }]} data-project={project.id}>
+<article class:list={["entry", "sub", { portrait }]} data-project={project.id}>
   <h3>
     {/* One block, so the name and the subtitle wrap like ordinary text beside the "2.n" number. */}
     <span class="name"><a href={url}>{title}</a> <span class="subtitle">{subtitle}</span></span>
   </h3>
   <div class="text">
-    {/* Why I built it, in my own words, stands in for the tagline (which Table 1 above already shows). */}
+    {/* Why I built it, in my own words, stands in for the tagline (which Table 1 already shows). */}
     {why ? <p class="why">{why}</p> : <p class="tagline">{tagline}</p>}
     {
-      application && !compact && (
+      application && (
         <p class="application">
           <span class="label">Typical application</span>
           {application}
         </p>
       )
     }
-    <SpecTable specs={specs} compact />
+    <SpecTable specs={specs} stack={stack} compact />
+    {/* Not a second link: the title's link covers the whole entry, this line only shows that it is one. */}
+    <p class="more" aria-hidden="true">Datasheet <span class="arrow">→</span></p>
   </div>
   {
     shown.length > 0 && (
@@ -97,13 +92,6 @@ const url = projectUrl(project);
       grid-template-columns: minmax(19rem, 1fr) minmax(0, 32rem);
     }
 
-    .entry.compact {
-      grid-template-columns: minmax(19rem, 1fr) minmax(0, 18rem);
-    }
-
-    .entry.compact.portrait {
-      grid-template-columns: minmax(19rem, 1fr) minmax(0, 11rem);
-    }
   }
 
   .text {
@@ -114,10 +102,6 @@ const url = projectUrl(project);
 
   h3 {
     font-size: 1.2rem;
-  }
-
-  .compact h3 {
-    font-size: 1.05rem;
   }
 
   h3 a {
@@ -191,6 +175,35 @@ const url = projectUrl(project);
     margin-top: 0.25rem;
   }
 
+  /* Where the text column is narrow, the labels take less of it, so the values (the stack) wrap less. */
+  @media (max-width: 63.99rem) {
+    .text :global(.specs th) {
+      width: 6.5rem;
+    }
+  }
+
+  /* "Datasheet →": the visible sign that the entry opens the project's page. */
+  .more {
+    font-size: 0.9rem;
+    font-weight: 500;
+    color: var(--accent-ink, var(--signal));
+  }
+
+  .more .arrow {
+    display: inline-block;
+    transition: transform 0.15s ease;
+  }
+
+  .entry:hover .more {
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.15em;
+  }
+
+  .entry:hover .more .arrow {
+    transform: translateX(0.2em);
+  }
+
   .figs {
     display: grid;
     gap: 1rem;
@@ -200,34 +213,30 @@ const url = projectUrl(project);
 
   /* Two phones on one continuous field: no gap between the figures, the fields meet, and the phones are spaced
      evenly on it. The captions stay under their own pictures, on paper. */
-  .portrait:not(.compact) .figs {
+  .portrait .figs {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     column-gap: 0;
   }
 
-  .portrait:not(.compact) .figs :global(figure:first-child .plate) {
+  .portrait .figs :global(figure:first-child .plate) {
     padding-right: 5.5%;
   }
 
-  .portrait:not(.compact) .figs :global(figure:last-child .plate) {
+  .portrait .figs :global(figure:last-child .plate) {
     padding-left: 5.5%;
   }
 
-  .portrait:not(.compact) .figs :global(figure:first-child figcaption) {
+  .portrait .figs :global(figure:first-child figcaption) {
     padding-right: 0.5rem;
   }
 
-  .portrait:not(.compact) .figs :global(figure:last-child figcaption) {
+  .portrait .figs :global(figure:last-child figcaption) {
     padding-left: 0.5rem;
   }
 
   @media (max-width: 47.99rem) {
     .figs {
       margin-block: 0.25rem;
-    }
-
-    .compact.portrait .figs {
-      max-width: 40vw;
     }
   }
 </style>

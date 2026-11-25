@@ -48,7 +48,7 @@ video:
   position: after
 images:
   - src: ./01-home.jpg
-    alt: "The home screen: the apps along the bottom, the one in focus large over its own backdrop, the clock, and Controller layouts, Bluetooth and Sleep."
+    alt: "The home screen with Spotify in focus over its album-cover backdrop and the song playing; the apps along the bottom, the clock, and Controller layouts, Bluetooth and Sleep."
     frame: tv
   - src: ./02-volume.jpg
     alt: "Volume from the controller, anywhere: PS + ▲ shows the TV's volume at the right; ✕ mutes."

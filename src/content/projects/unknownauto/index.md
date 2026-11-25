@@ -68,10 +68,10 @@ press:
     language: Italian
 images:
   - src: ./01-installed.png
-    alt: "UnknownAuto after an install: AnyAuto is installed, and Android Auto will accept it."
+    alt: "UnknownAuto after an install: AnyAuto is installed and Android Auto will accept it; the details show which installer started it and that the Play mark is there."
     frame: phone
   - src: ./02-confirm.png
-    alt: "Install: Android's own installer asks once, Update this app?"
+    alt: "Install: Android's own installer asks once, Do you want to install this app?"
     frame: phone
   - src: ./03-details.png
     alt: "Show details on an Android 17 build that drops the mark when the shell starts the installer: UnknownAuto tries the other way once, and the second install has it."

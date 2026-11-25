@@ -2,7 +2,7 @@
 // The project selection guide: the project sections as row groups ("2  Open source"), one row per project (number,
 // name, description, platform, code, status), each row a link to the project page. The numbers match the page's
 // sections and entries: the first group is section `first`. On a phone the description, platform and code columns
-// are left out.
+// are left out; on in-between widths (48–64rem) the description is shown, platform and code are not.
 import { projectUrl, type Group, type Project } from "../lib/projects";
 import { formatNumber, statsOf } from "../lib/github";
 
@@ -28,8 +28,8 @@ const code = (p: Project) => {
       <th class="num">No.</th>
       <th>Project</th>
       <th class="wide">Description</th>
-      <th class="wide">Platform</th>
-      <th class="wide">Code</th>
+      <th class="wide wider">Platform</th>
+      <th class="wide wider">Code</th>
       <th>Status</th>
     </tr>
   </thead>
@@ -50,8 +50,8 @@ const code = (p: Project) => {
             <span class="subtitle">{p.data.subtitle}</span>
           </th>
           <td class="wide">{p.data.tagline}</td>
-          <td class="wide">{spec(p, "platform")}</td>
-          <td class="wide code">{code(p)}</td>
+          <td class="wide wider">{spec(p, "platform")}</td>
+          <td class="wide wider code">{code(p)}</td>
           <td>
             {spec(p, "status") && (
               <span class="status">
@@ -152,6 +152,24 @@ const code = (p: Project) => {
   @media (max-width: 47.99rem) {
     .wide {
       display: none;
+    }
+  }
+
+  /* The narrowest phones (320 px): a narrower name column, so the table stays inside the page. */
+  @media (max-width: 21.99rem) {
+    th[scope="row"] {
+      min-width: 7.5rem;
+    }
+  }
+
+  /* In between there is room for the description only, and it takes what is left. */
+  @media (min-width: 48rem) and (max-width: 63.99rem) {
+    .wider {
+      display: none;
+    }
+
+    .wide {
+      width: auto;
     }
   }
 </style>

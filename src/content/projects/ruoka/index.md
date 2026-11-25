@@ -4,9 +4,9 @@ subtitle: Grocery spending tracker
 tagline: "Turns grocery receipts into answers: where the money goes, what got more expensive and what to buy cheaper this week."
 description: "Ruoka: a grocery spending tracker that reads Lidl Plus receipts, follows shelf prices every day and finds cheaper alternatives and offers you will use."
 tags: [Web app, Data, AI]
-card: featured
+card: small
 group: web
-order: 2
+order: 4
 stack: [TypeScript, Node.js, SQLite, Hono, React, Vite, vitest, Open Food Facts, LLM search]
 accent: "#2a78d6"
 why: "I wanted to know where my grocery money actually goes, and whether this week's offer is really cheaper than what I usually pay."

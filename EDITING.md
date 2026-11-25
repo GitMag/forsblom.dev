@@ -6,6 +6,7 @@ All text and images are in `src/content/`. You never need to touch code to chang
 | --- | --- |
 | Home page intro, the "currently" lines, page title, footer links | `src/content/site.yaml` |
 | The project sections (Open source, At home, Web apps): names, order, intro lines | `groups:` in `src/content/site.yaml` |
+| The line over the small cards on the home page ("Four more apps on one stack. …") | `strip:` of that section in `groups:` |
 | What Google and link previews show for the home, projects and CV pages | `seo:` in `src/content/site.yaml` |
 | Your photo | `src/content/photo.jpg` (a portrait, about 4:5); `photo:` and `photoAlt:` in `site.yaml` |
 | The photo in the CV PDF | `src/content/photo-cv.jpg`; `cvPhoto:` in `site.yaml` (leave out to use the same photo) |
@@ -35,9 +36,11 @@ subtitle: Gym tracker           # a few words under the name
 tagline: A gym tracker for …    # one sentence, shown on the cards
 description: "Sali: a gym …"    # what Google shows (120–160 characters); left out = the tagline
 tags: [Web app, PWA]            # small labels
-card: featured                  # featured = big card on the home page, small = smaller card
+card: featured                  # featured = a full entry on the home page; small = a small card in the strip
+                                # under its section's full entries (see "Home page and projects page" below)
 group: web                      # the section it's listed in: an id from `groups:` in site.yaml
-order: 3                        # position inside its section, smallest first
+order: 3                        # position inside its section, smallest first (the small cards come after the
+                                # featured ones, in their own order)
 repo: GitMag/AnyAuto            # optional: a public GitHub repo; stars, downloads and releases are fetched by the
                                 # build (see "GitHub numbers" below)
 stack: [TypeScript, React]      # technologies; a CV skill with the same name links here
@@ -52,8 +55,8 @@ diagram:                        # the block diagram: what goes in, what does the
 history:                        # revision history; write it oldest first, the page shows it newest first
   - { date: "2026-10-18", rev: "A", change: "First version." }
 application: "Between sets: …"  # "Typical application": one sentence about the app in real use
-specs:                          # the spec table on the project page, in this order
-  - { label: Platform, value: "Installable web app (PWA)" }
+specs:                          # the spec table on the project page, in this order; the home page entry shows
+  - { label: Platform, value: "Installable web app (PWA)" }   # four rows of it (see below)
   - { label: Status, value: "In use" }
 links:                          # buttons, optional
   - label: Open Parkki
@@ -85,6 +88,35 @@ Under the second `---` is the page text in Markdown: `## Heading`, paragraphs, `
 - **Reorder or feature projects:** change `order` and `card`. To move one to another section, change `group`.
 - **Hide a project for a while:** `hidden: true`.
 - On a project page every screenshot opens larger when clicked; nothing to set. The clip (`video`) plays in place.
+
+## Home page and projects page
+
+The home page shows a section's `card: featured` projects as full entries (the quote, the typical application, four
+spec rows, screenshots) and its `card: small` projects as a strip of small cards under them: four across on a wide
+screen, two on a phone, each with the top of its first screenshot, the subtitle, the tagline and the status. Under the
+last strip is the button to the projects page, and the page ends with the table of every project.
+
+The projects page shows every project as a full entry, whatever its `card` says.
+
+- **Move a project between the full entries and the strip:** change its `card`. The numbers (4.3, 4.4 …) follow by
+  themselves, on both pages and in the table. A row of four small cards looks best; a fifth starts a new row.
+- **The line over the strip** is `strip:` of the section in `site.yaml`: `lead` is the bold start, `text` the rest.
+  It says "Four more apps", so change the number when you add or remove a small card. Without `strip:` the cards
+  have no line over them.
+
+  ```yaml
+  groups:
+    - id: web
+      title: Web apps
+      intro: "Parkki and Sähköennuste are open to everyone: …"
+      strip:
+        lead: "Four more apps on one stack."
+        text: "Private phone apps I use every week, …"
+  ```
+
+- **The four spec rows of a full entry** are picked from `specs` and `stack`: Platform, then Downloads (GitHub
+  projects) or the row labelled Data, or else the first row after Platform, then Stack, then Status. To put a certain
+  fact on the entry (like Sähköennuste's Accuracy), make it the row right after Platform.
 
 ## GitHub numbers
 

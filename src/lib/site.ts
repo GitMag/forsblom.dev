@@ -13,5 +13,11 @@ export const revision = (() => {
   return `${now.getFullYear()}.${String(now.getMonth() + 1).padStart(2, "0")}`;
 })();
 
+/** 9 → "nine", for running text ("All nine projects"); from 13 up the digits. */
+export function numberWord(n: number): string {
+  const words = ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve"];
+  return words[n] ?? String(n);
+}
+
 /** "https://github.com/GitMag" → "github.com/GitMag", for links written out. */
 export const bareUrl = (url: string) => url.replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/, "");

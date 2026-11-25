@@ -1,5 +1,6 @@
 ---
-// Every project: 1 the selection table, then one numbered section per project group with its entries.
+// Every project: 1 the selection table, then one numbered section per project group with all its projects as full
+// entries (the home page shows the `card: small` ones as small cards; here they are full too).
 import Base from "../../layouts/Base.astro";
 import TitleBlock from "../../components/TitleBlock.astro";
 import Section from "../../components/Section.astro";
@@ -47,7 +48,7 @@ const jsonLd = graph(
         <dt>Entries</dt>
         <dd>{projects.length}</dd>
       </div>
-      <div>
+      <div class="tb-rev">
         <dt>Revision</dt>
         <dd>{revision}</dd>
       </div>
@@ -64,7 +65,7 @@ const jsonLd = graph(
         {g.intro && <p class="intro">{fillTotals(g.intro)}</p>}
         <div class="entries">
           {g.projects.map((p, i) => (
-            <ProjectEntry project={p} compact={p.data.card === "small"} eager={gi === 0 && i === 0} />
+            <ProjectEntry project={p} eager={gi === 0 && i === 0} />
           ))}
         </div>
       </Section>

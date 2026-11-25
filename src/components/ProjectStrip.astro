@@ -1,0 +1,192 @@
+---
+// The strip of small cards under a section's full entries on the home page (the projects with `card: small`):
+// a lead line from site.yaml (the group's `strip`), then one card per project (the top of its first screenshot on
+// its colour field, "N.n Name", the subtitle, the tagline and the status), four across on a wide screen and two on
+// a phone. Each card is a link to its project page. `allLabel` adds a button under the cards to the projects
+// page, where every project is a full entry.
+import Figure from "./Figure.astro";
+import { projectUrl, type Project } from "../lib/projects";
+
+interface Props {
+  projects: Project[];
+  /** The bold start of the line over the cards, e.g. "Four more apps on one stack." */
+  lead?: string;
+  /** The rest of that line. */
+  text?: string;
+  /** The button under the cards, e.g. "All nine projects"; left out = no button. */
+  allLabel?: string;
+}
+
+const { projects, lead, text, allLabel } = Astro.props;
+
+const cards = projects.map((project) => {
+  const { images, video, specs } = project.data;
+  // The first screenshot is the card's picture; a project with a clip and no screenshots shows the clip's poster.
+  const image = images[0] ?? (video ? { src: video.poster, alt: video.caption } : undefined);
+  return {
+    project,
+    image,
+    portrait: image ? image.src.height > image.src.width : false,
+    status: specs.find((s) => s.label.toLowerCase() === "status")?.value,
+  };
+});
+---
+
+<div class="strip">
+  {
+    lead && (
+      <p class="strip-lead">
+        <strong>{lead}</strong> {text}
+      </p>
+    )
+  }
+  <div class="cards">
+    {
+      cards.map(({ project, image, portrait, status }) => (
+        <article class:list={["card", "sub", { portrait }]} data-project={project.id}>
+          {image && (
+            <Figure
+              src={image.src}
+              alt={image.alt}
+              sizes={portrait ? "(min-width: 48rem) 11rem, 31vw" : "(min-width: 48rem) 14rem, 39vw"}
+              caption={false}
+            />
+          )}
+          <h3>
+            <a href={projectUrl(project)}>{project.data.title}</a>
+          </h3>
+          <p class="subtitle">{project.data.subtitle}</p>
+          <p class="tagline">{project.data.tagline}</p>
+          {status && (
+            <p class="state">
+              <span class="status">
+                <i class="led" aria-hidden="true" />
+                {status}
+              </span>
+            </p>
+          )}
+        </article>
+      ))
+    }
+  </div>
+  {
+    allLabel && (
+      <p class="all">
+        <a class="btn" href="/projects/">
+          {allLabel} <span aria-hidden="true">→</span>
+        </a>
+      </p>
+    )
+  }
+</div>
+
+<style>
+  .strip {
+    border-top: 1px solid var(--line);
+    padding-top: 1.5rem;
+  }
+
+  .strip-lead {
+    max-width: 44em;
+    margin-bottom: 1.25rem;
+    color: var(--ink-2);
+    text-wrap: pretty;
+  }
+
+  .strip-lead strong {
+    font-weight: 600;
+    color: var(--ink);
+  }
+
+  /* Two across on a phone, four from 48rem; a fifth card starts a new row. */
+  .cards {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.75rem 1rem;
+  }
+
+  @media (min-width: 48rem) {
+    .cards {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 2rem 1.5rem;
+    }
+  }
+
+  /* A column, so the status lines of a row of cards sit on one line whatever the taglines' lengths. */
+  .card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+
+  /* The picture: a 5:4 window on the colour field. A phone screenshot is cut off at the window's lower edge, so
+     the card shows the top of the screen; a landscape one sits whole in the middle. */
+  .card :global(.fig) {
+    margin-bottom: 0.9rem;
+  }
+
+  .card :global(.plate) {
+    aspect-ratio: 5 / 4;
+    overflow: hidden;
+  }
+
+  .card.portrait :global(.plate) {
+    padding: 9% 16% 0;
+  }
+
+  .card:not(.portrait) :global(.plate) {
+    display: grid;
+    align-items: center;
+    padding: 8%;
+  }
+
+  h3 {
+    gap: 0.6rem;
+    font-size: 1.05rem;
+  }
+
+  h3 a {
+    min-width: 0;
+    color: var(--ink);
+    text-decoration: none;
+    overflow-wrap: anywhere;
+  }
+
+  /* The title link covers the whole card. */
+  h3 a::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+  }
+
+  .card:hover h3 a {
+    color: var(--accent-ink, var(--signal));
+  }
+
+  .subtitle {
+    margin-top: 0.2rem;
+    font-size: 0.9rem;
+    font-weight: 500;
+    line-height: 1.35;
+    text-wrap: pretty;
+  }
+
+  .tagline {
+    margin-top: 0.4rem;
+    font-size: 0.85rem;
+    line-height: 1.45;
+    color: var(--ink-2);
+    text-wrap: pretty;
+  }
+
+  .state {
+    margin-top: auto;
+    padding-top: 0.6rem;
+    font-size: 0.85rem;
+  }
+
+  .all {
+    margin-top: 2rem;
+  }
+</style>

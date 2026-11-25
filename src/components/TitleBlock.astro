@@ -2,6 +2,7 @@
 // The document header of a page, like a datasheet's title block: a ruled box with the title and subtitle, the
 // page's own content under them (a description, buttons), a photo cell on the right when there is a photo, and a
 // row of small labelled fields below (pass them in the "fields" slot as <div><dt>Label</dt><dd>Value</dd></div>).
+// A field with class "tb-rev" (the Revision) is left out on a phone screen, where the footer already shows it.
 // With `project` it is the project's cover: filled with the app's family colour (global.css), the grid drawn in
 // light hairlines, light ink; `backdrop` puts a picture behind it, dimmed in the colour or blurred.
 import { Picture } from "astro:assets";
@@ -388,6 +389,13 @@ const widthsFor = (img: ImageMetadata) => [...new Set([...[200, 300, 400, 600].f
 
     .tb-fields > :global(div) {
       padding: 0.6rem 1rem;
+    }
+  }
+
+  /* The Revision field: not on a phone screen (the footer has it); print keeps it. */
+  @media screen and (max-width: 47.99rem) {
+    .tb-fields > :global(.tb-rev) {
+      display: none;
     }
   }
 

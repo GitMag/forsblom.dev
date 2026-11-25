@@ -12,6 +12,8 @@ hero: >-
   After hours I build open-source Android Auto apps with {downloads} downloads, the home screen of my living-room TV
   and the web apps I use myself.
 # The project sections on the home and projects pages, in this order. Each project names one in `group:`.
+# `strip:` is the line over a section's small cards on the home page (its projects with `card: small`): `lead` is
+# the bold start, `text` the rest.
 groups:
   - id: open-source
     title: Open source
@@ -21,7 +23,10 @@ groups:
     intro: "The PC under the living-room TV runs software I wrote: the home screen, the apps on it and the remote on my phone."
   - id: web
     title: Web apps
-    intro: "Phone-first web apps that I and a few friends use every week. Parkki is open to everyone."
+    intro: "Parkki and Sähköennuste are open to everyone: a parking map of Tampere and an electricity price forecast for Finland. The rest are private apps for me and a few friends."
+    strip:
+      lead: "Four more apps on one stack."
+      text: "Private phone apps I use every week, all TypeScript, React, Hono and SQLite, tested with vitest."
 currently:
   - Master's student at Tampere University
   - Software developer at Aline and Satron Instruments
@@ -38,6 +43,6 @@ seo:
   homeTitle: "Magnus Forsblom · Software developer in Tampere, Finland"
   homeDescription: "Magnus Forsblom, software developer in Tampere, Finland: open-source Android Auto apps with {downloads} downloads, full-stack web apps and embedded C."
   projectsTitle: "Projects: web apps and tools"
-  projectsDescription: "Projects by Magnus Forsblom: AnyAuto and UnknownAuto for Android Auto, a TV home screen, a Tampere parking map, a grocery tracker, a gym log and more."
+  projectsDescription: "Projects by Magnus Forsblom: AnyAuto and UnknownAuto for Android Auto, a TV home screen, an electricity price forecast, a Tampere parking map and more."
   aboutTitle: "CV"
   aboutDescription: "CV of Magnus Forsblom, software developer in Tampere: full-stack TypeScript, Angular and Node.js, embedded C on STM32, MSc student at Tampere University."
