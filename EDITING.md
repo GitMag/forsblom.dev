@@ -68,6 +68,7 @@ press:                          # optional: articles about the project, shown on
     url: https://…
     date: "2026-10-30"
     language: Italian           # only when it isn't in English
+    top: true                   # optional: named before the others in the "Featured in" line
 images:                         # optional; the first one is the card picture and the cover's product shot
   - src: ./01-train.png         # a file in the same folder
     alt: What the picture shows, in one sentence.

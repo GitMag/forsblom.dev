@@ -44,6 +44,8 @@ const projects = defineCollection({
             date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "a date like 2026-10-31"),
             /** The article's language, when it isn't English, e.g. "Italian". */
             language: z.string().optional(),
+            /** Named before the others in the home page's "Featured in" line. */
+            top: z.boolean().default(false),
           }),
         )
         .default([]),

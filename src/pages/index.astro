@@ -23,10 +23,10 @@ const role = roleFrom(site.title);
 // The button to the projects page goes under the last strip of small cards.
 const lastStrip = groups.findLast((g) => g.projects.some(isSmall))?.id;
 const allLabel = `All ${numberWord(projects.length)} projects`;
-// "Featured in": every outlet that wrote about a project, oldest article first, each named once.
+// "Featured in": every outlet that wrote about a project, each named once: the `top` ones first, then by date, oldest first.
 const outlets = projects
   .flatMap((p) => p.data.press.map((a) => ({ ...a, project: p })))
-  .sort((a, b) => a.date.localeCompare(b.date))
+  .sort((a, b) => Number(b.top) - Number(a.top) || a.date.localeCompare(b.date))
   .filter((a, i, all) => all.findIndex((b) => b.outlet === a.outlet) === i);
 
 // Structured data for search engines: the site and the person (src/lib/schema.ts).

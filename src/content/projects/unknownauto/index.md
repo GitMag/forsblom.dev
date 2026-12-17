@@ -52,6 +52,7 @@ press:
     title: "Android Auto can run sideloaded apps for free with this new tool"
     url: https://www.androidauthority.com/android-auto-unknownauto-tool-3730284/
     date: "2026-10-30"
+    top: true
   - outlet: Sammyfans
     title: "Android Auto users get a free way to run apps outside Play Store"
     url: https://www.sammyfans.com/2026/10/31/android-auto-users-get-a-free-way-to-run-apps-outside-play-store/
@@ -66,6 +67,11 @@ press:
     url: https://auto.everyeye.it/notizie/come-installare-app-android-auto-passare-play-store-e-tool-open-source-909445.html
     date: "2026-11-03"
     language: Italian
+  - outlet: How-To Geek
+    title: "This tool finally lets me use sideloaded apps in Android Auto"
+    url: https://www.howtogeek.com/this-tool-finally-lets-me-use-sideloaded-apps-in-android-auto/
+    date: "2026-11-27"
+    top: true
 images:
   - src: ./01-installed.png
     alt: "UnknownAuto after an install: AnyAuto is installed and Android Auto will accept it; the details show which installer started it and that the Play mark is there."
